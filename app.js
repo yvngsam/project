@@ -3592,9 +3592,9 @@
       cb = value.handler;
       options = value;
     }
-    const reset3 = setCurrentInstance(this);
+    const reset2 = setCurrentInstance(this);
     const res = doWatch(getter, cb.bind(publicThis), options);
-    reset3();
+    reset2();
     return res;
   }
   function createPathGetter(ctx, path) {
@@ -5348,8 +5348,8 @@ Server rendered element contains fewer child nodes than client vdom.`
   };
   function elementIsVisibleInViewport(el) {
     const { top, left, bottom, right } = el.getBoundingClientRect();
-    const { innerHeight: innerHeight2, innerWidth: innerWidth2 } = window;
-    return (top > 0 && top < innerHeight2 || bottom > 0 && bottom < innerHeight2) && (left > 0 && left < innerWidth2 || right > 0 && right < innerWidth2);
+    const { innerHeight, innerWidth } = window;
+    return (top > 0 && top < innerHeight || bottom > 0 && bottom < innerHeight) && (left > 0 && left < innerWidth || right > 0 && right < innerWidth);
   }
   var hydrateOnVisible = (opts) => (hydrate2, forEach2) => {
     const ob = new IntersectionObserver((entries) => {
@@ -5916,9 +5916,9 @@ Server rendered element contains fewer child nodes than client vdom.`
       const hooks2 = target2[type] || (target2[type] = []);
       const wrappedHook = hook2.__weh || (hook2.__weh = (...args) => {
         pauseTracking();
-        const reset3 = setCurrentInstance(target2);
+        const reset2 = setCurrentInstance(target2);
         const res = callWithAsyncErrorHandling(hook2, target2, type, args);
-        reset3();
+        reset2();
         resetTracking();
         return res;
       });
@@ -7881,12 +7881,12 @@ If you want to remount the same app, move your app creation logic into a factory
           if (key2 in propsDefaults) {
             value = propsDefaults[key2];
           } else {
-            const reset3 = setCurrentInstance(instance);
+            const reset2 = setCurrentInstance(instance);
             value = propsDefaults[key2] = defaultValue.call(
               null,
               props
             );
-            reset3();
+            reset2();
           }
         } else {
           value = defaultValue;
@@ -11223,7 +11223,7 @@ Component that was made reactive: `,
     if (setup) {
       pauseTracking();
       const setupContext = instance.setupContext = setup.length > 1 ? createSetupContext(instance) : null;
-      const reset3 = setCurrentInstance(instance);
+      const reset2 = setCurrentInstance(instance);
       const setupResult = callWithErrorHandling(
         setup,
         instance,
@@ -11235,7 +11235,7 @@ Component that was made reactive: `,
       );
       const isAsyncSetup = isPromise(setupResult);
       resetTracking();
-      reset3();
+      reset2();
       if ((isAsyncSetup || instance.sp) && !isAsyncWrapper(instance)) {
         markAsyncBoundary(instance);
       }
@@ -11340,13 +11340,13 @@ Component that was made reactive: `,
       }
     }
     if (true) {
-      const reset3 = setCurrentInstance(instance);
+      const reset2 = setCurrentInstance(instance);
       pauseTracking();
       try {
         applyOptions(instance);
       } finally {
         resetTracking();
-        reset3();
+        reset2();
       }
     }
     if (!Component.render && instance.render === NOOP && !isSSR) {
@@ -20487,13 +20487,13 @@ ${codeFrame}` : message);
         if (i > -1) handlers.splice(i, 1);
       };
     }
-    function reset3() {
+    function reset2() {
       handlers = [];
     }
     return {
       add,
       list: () => handlers.slice(),
-      reset: reset3
+      reset: reset2
     };
   }
   function guardToPromiseFn(guard, to, from, record, name, runWithContext = (fn) => fn()) {
@@ -22203,6 +22203,9 @@ ${JSON.stringify(newTargetLocation, null, 2)}
       return guards.reduce((promise, guard) => promise.then(() => runWithContext(guard)), Promise.resolve());
     }
     return router2;
+  }
+  function useRoute(_name) {
+    return inject(routeLocationKey);
   }
 
   // node_modules/.pnpm/@vue+devtools-shared@7.7.10/node_modules/@vue/devtools-shared/dist/index.js
@@ -27844,116 +27847,140 @@ This will fail in production.`);
   }
 
   // src/menu.js
-  var bar = document.querySelector(".bar");
-  var burger = bar.querySelector(".burger");
-  var groups = [...bar.querySelectorAll(".group")];
-  var desktop = matchMedia("(min-width:1000px)");
-  function toggle(element, enabled) {
-    element.classList.toggle("open", enabled);
-    element.querySelector("button").setAttribute("aria-expanded", String(enabled));
-  }
-  function reset2() {
-    groups.forEach((group) => toggle(group, false));
-    toggle(bar, false);
-  }
-  burger.addEventListener("click", () => {
-    if (bar.classList.contains("open")) reset2();
-    else toggle(bar, true);
-  });
-  groups.forEach((group) => {
-    const button = group.querySelector("button");
-    button.addEventListener("click", (event) => {
-      if (desktop.matches && event.pointerType === "mouse" && group.matches(":hover"))
-        toggle(group, true);
-      else toggle(group, !group.classList.contains("open"));
+  var menu_default = Object.freeze(function() {
+    const bar = document.querySelector(".bar");
+    const burger = bar.querySelector(".burger");
+    const groups = [...bar.querySelectorAll(".group")];
+    const desktop = window.matchMedia("(min-width:1000px)");
+    function toggle(element, enabled) {
+      element.classList.toggle("open", enabled);
+      element.querySelector("button").setAttribute("aria-expanded", String(enabled));
+    }
+    function reset2() {
+      groups.forEach((group) => toggle(group, false));
+      toggle(bar, false);
+    }
+    burger.addEventListener("click", function() {
+      if (bar.classList.contains("open")) {
+        reset2();
+      } else {
+        toggle(bar, true);
+      }
     });
-    group.addEventListener("pointerenter", (event) => {
-      if (desktop.matches && event.pointerType === "mouse") toggle(group, true);
+    groups.forEach(function(group) {
+      const button = group.querySelector("button");
+      button.addEventListener("click", function(event) {
+        if (desktop.matches && event.pointerType === "mouse" && group.matches(":hover")) {
+          toggle(group, true);
+        } else {
+          toggle(group, !group.classList.contains("open"));
+        }
+      });
+      group.addEventListener("pointerenter", function(event) {
+        if (desktop.matches && event.pointerType === "mouse") {
+          toggle(group, true);
+        }
+      });
+      group.addEventListener("pointerleave", function() {
+        if (desktop.matches) {
+          toggle(group, false);
+        }
+      });
+      group.addEventListener("focusout", function(event) {
+        if (desktop.matches && !group.contains(event.relatedTarget)) {
+          toggle(group, false);
+        }
+      });
     });
-    group.addEventListener("pointerleave", () => {
-      if (desktop.matches) toggle(group, false);
+    desktop.addEventListener("change", reset2);
+    document.addEventListener("click", function(event) {
+      if (!bar.contains(event.target) || event.target.closest("a")) {
+        reset2();
+      }
     });
-    group.addEventListener("focusout", (event) => {
-      if (desktop.matches && !group.contains(event.relatedTarget))
-        toggle(group, false);
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "Escape" && bar.querySelector(".open, .burger[aria-expanded=true]")) {
+        reset2();
+        if (!desktop.matches) {
+          burger.focus();
+        }
+      }
     });
-  });
-  desktop.addEventListener("change", reset2);
-  document.addEventListener("click", (event) => {
-    if (!bar.contains(event.target) || event.target.closest("a")) reset2();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && bar.querySelector(".open, .burger[aria-expanded=true]")) {
-      reset2();
-      if (!desktop.matches) burger.focus();
+    const team = document.querySelector("#team button");
+    team.addEventListener("click", function() {
+      const more = document.querySelector("#more");
+      more.hidden = !more.hidden;
+      team.textContent = more.hidden ? "\u0412\u0441\u044F \u043A\u043E\u043C\u0430\u043D\u0434\u0430" : "\u0421\u0432\u0435\u0440\u043D\u0443\u0442\u044C";
+      team.setAttribute("aria-expanded", String(!more.hidden));
+    });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const video = document.querySelector("video");
+      video.autoplay = false;
+      video.pause();
     }
   });
-  var team = document.querySelector("#team button");
-  team.addEventListener("click", () => {
-    const more = document.querySelector("#more");
-    more.hidden = !more.hidden;
-    team.textContent = more.hidden ? "\u0412\u0441\u044F \u043A\u043E\u043C\u0430\u043D\u0434\u0430" : "\u0421\u0432\u0435\u0440\u043D\u0443\u0442\u044C";
-    team.setAttribute("aria-expanded", String(!more.hidden));
-  });
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const video = document.querySelector("video");
-    video.autoplay = false;
-    video.pause();
-  }
 
   // src/reviews.js
-  var reviews = [
-    [
-      "logo_0.png",
-      "\u0414\u043E\u043B\u0433\u0438\u0435 \u043F\u043E\u0438\u0441\u043A\u0438 \u0435\u0434\u0438\u043D\u0441\u0442\u0432\u0435\u043D\u043D\u043E\u0433\u043E \u0438 \u043D\u0435\u043F\u043E\u0432\u0442\u043E\u0440\u0438\u043C\u043E\u0433\u043E \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u043D\u0430 \u043C\u043D\u043E\u0433\u043E\u0441\u0442\u0440\u0430\u0434\u0430\u043B\u044C\u043D\u044B\u0439 \u0441\u0430\u0439\u0442 www.cielparfum.com, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u0431\u044B\u043B \u0441\u043E\u0431\u0440\u0430\u043D \u043A\u0440\u0430\u0439\u043D\u0435 \u043D\u0435\u043A\u043E\u043C\u043F\u0435\u0442\u0435\u043D\u0442\u043D\u044B\u043C \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0438\u0441\u0442\u043E\u043C \u0438 \u0440\u0430\u0437 \u0432 \u043C\u0435\u0441\u044F\u0446 \u0441\u0442\u0430\u0431\u0438\u043B\u044C\u043D\u043E \u0433\u0440\u043E\u0437\u0438\u043B \u043F\u043E\u0433\u0438\u0431\u043D\u0443\u0442\u044C, \u043F\u0440\u0438\u0432\u0435\u043B\u0438 \u043C\u0435\u043D\u044F \u043D\u0430 \u0441\u0430\u0439\u0442 \u0438, \u0432 \u0438\u0442\u043E\u0433\u0435, \u043A \u0440\u0435\u0431\u044F\u0442\u0430\u043C \u0438\u0437 Drupal-coder. \u0418 \u0432\u043E\u0442 \u0443\u0436\u0435 \u043F\u0440\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043F\u043E\u043B\u0433\u043E\u0434\u0430 \u043A\u0430\u043A \u043D\u0435 \u043F\u0440\u043E\u0445\u043E\u0434\u0438\u0442 \u0438 \u0434\u043D\u044F, \u0447\u0442\u043E\u0431\u044B \u044F \u043D\u0435 \u043F\u043E\u0443\u0434\u0438\u0432\u043B\u044F\u043B\u0430\u0441\u044C \u0438 \u043D\u0435 \u043F\u043E\u0440\u0430\u0434\u043E\u0432\u0430\u043B\u0430\u0441\u044C \u0441\u0432\u043E\u0435\u043C\u0443 \u0432\u0435\u0437\u0435\u043D\u0438\u044E! \u041F\u043E\u0447\u0438\u043D\u0438\u043B\u0438 \u0432\u0441\u0435, \u0447\u0442\u043E \u043D\u0435 \u0440\u0430\u0431\u043E\u0442\u0430\u043B\u043E - \u043E\u0442 \u043F\u043E\u0438\u0441\u043A\u0430 \u0434\u043E \u043E\u0442\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u043C\u0435\u043D\u044E. \u041F\u0440\u043E\u0432\u0435\u043B\u0438 \u0440\u0435\u0434\u0438\u0437\u0430\u0439\u043D - \u043D\u0435 \u043E\u0442\u0445\u043E\u0434\u044F \u043E\u0442 \u0436\u0435\u043B\u0430\u0435\u043C\u043E\u0433\u043E, \u043D\u043E \u0441\u043E \u0441\u0432\u043E\u0438\u043C\u0438 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0435\u043D\u043D\u044B\u043C\u0438 \u0438 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0435\u043D\u043D\u044B\u043C\u0438 \u0434\u043E\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F\u043C\u0438. \u041E\u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0438\u043B\u0438 \u0440\u044F\u0434 \u043F\u0440\u043E\u0435\u043A\u0442\u043E\u0432 - \u043A\u043E\u043D\u043A\u0443\u0440\u0441\u044B, \u0442\u0435\u0441\u0442\u044B \u0438 \u0442\u0434. \u0410 \u0443\u0436 \u043C\u0435\u043B\u043A\u0438\u0445 \u043F\u043E\u0447\u0438\u043D\u043E\u043A \u0438 \u0434\u043E\u0440\u0430\u0431\u043E\u0442\u043E\u043A - \u043D\u0435 \u0441\u0447\u0435\u0441\u0442\u044C! \u0418 \u0433\u043B\u0430\u0432\u043D\u043E\u0435 - \u0432\u0441\u0435 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0435\u043D\u043D\u043E \u0438 \u0431\u044B\u0441\u0442\u0440\u043E (\u043D\u0435 \u0432\u0437\u0438\u0440\u0430\u044F \u043D\u0430 \u043D\u0435 \u0441\u0430\u043C\u044B\u0439 \u201C\u0431\u044B\u0441\u0442\u0440\u044B\u0439\u201D \u0442\u0430\u0440\u0438\u0444). \u0415\u0441\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u044B - \u0437\u0430\u043C\u0435\u0447\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0410\u043B\u0435\u043A\u0441\u0435\u0439 \u0432\u0441\u0435\u0433\u0434\u0430 \u043F\u043E\u0434\u0441\u043A\u0430\u0436\u0435\u0442, \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0442, \u043E\u0442\u0440\u0435\u043C\u043E\u043D\u0442\u0438\u0440\u0443\u0435\u0442 \u0438/\u0438\u043B\u0438 \u043F\u0440\u043E\u0441\u0442\u043E \u0441\u0434\u0435\u043B\u0430\u0435\u0442 \u0441 \u043D\u0443\u043B\u044F. \u0415\u0441\u0442\u044C \u0437\u0430\u0434\u0443\u043C\u043A\u0430 \u0434\u043B\u044F \u0440\u0435\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u0438 - \u0437\u0430\u043C\u0435\u0447\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0421\u0435\u0440\u0433\u0435\u0439 \u043E\u0431\u0441\u0443\u0434\u0438\u0442 \u0438 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442 \u0438\u0434\u0435\u0430\u043B\u044C\u043D\u044B\u0439 \u0432\u0430\u0440\u0438\u0430\u043D\u0442. \u0415\u0441\u0442\u044C \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0430 - \u0437\u0430\u043C\u0435\u0447\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u041D\u0430\u0434\u0435\u0436\u0434\u0430 \u0438 \u0420\u043E\u043C\u0430\u043D \u043F\u043E\u0447\u0438\u043D\u044F\u0442, \u043F\u043E\u043F\u0440\u0430\u0432\u044F\u0442, \u0441\u0434\u0435\u043B\u0430\u044E\u0442! \u0420\u0435\u0431\u044F\u0442\u0430 \u0434\u043E\u043A\u0430\u0437\u0430\u043B\u0438, \u0447\u0442\u043E \u044D\u0442\u0430 CMS - \u043C\u043E\u0449\u043D\u0430\u044F \u0438 \u0433\u0440\u0430\u043C\u043E\u0442\u043D\u0430\u044F \u0441\u0438\u0441\u0442\u0435\u043C\u0430 \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F. \u041D\u0430\u0434\u0435\u044E\u0441\u044C, \u0447\u0442\u043E \u043D\u0430\u0448\u0435 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0437\u0430\u0442\u044F\u043D\u0435\u0442\u0441\u044F \u043D\u0430\u0434\u043E\u043B\u0433\u043E! \u0421\u043F\u0430\u0441\u0438\u0431\u043E!!!",
-      "\u0421 \u0443\u0432\u0430\u0436\u0435\u043D\u0438\u0435\u043C, \u041D\u0430\u0442\u0430\u043B\u044C\u044F \u0421\u0443\u0448\u043A\u043E\u0432\u0430, \u0440\u0443\u043A\u043E\u0432\u043E\u0434\u0438\u0442\u0435\u043B\u044C \u041E\u0442\u0434\u0435\u043B\u0430 \u0432\u0435\u0431-\u043F\u0440\u043E\u0435\u043A\u0442\u043E\u0432 \u0413\u0440\u0443\u043F\u043F\u044B \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0439 \xAB\u0421\u0438 \u042D\u043B\u044C \u043F\u0430\u0440\u0444\u044E\u043C\xBB"
-    ],
-    [
-      "winamp.png",
-      "\u041A\u043E\u043C\u0430\u043D\u0434\u0430 Drupal Coder \u0432\u044B\u0437\u0432\u0430\u043B\u0430 \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u043E\u043B\u043E\u0436\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u0432\u043F\u0435\u0447\u0430\u0442\u043B\u0435\u043D\u0438\u044F!",
-      "\u041D\u0443\u0440\u0435\u0435\u0432 \u0410\u043B\u0435\u043A\u0441\u0430\u043D\u0434\u0440, \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u043F\u0440\u043E\u0435\u043A\u0442\u0430 Winamp Russian Community"
-    ],
-    ...[
-      "\u0420\u0430\u043D\u044C\u0448\u0435 \u043C\u044B \u0438\u0441\u043A\u0430\u043B\u0438 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0443 \u043F\u043E \u043A\u0430\u0436\u0434\u043E\u0439 \u0437\u0430\u0434\u0430\u0447\u0435 \u0432 \u043F\u043E\u0447\u0442\u0435. \u0422\u0435\u043F\u0435\u0440\u044C \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u043C \u043E\u0434\u0438\u043D \u0441\u043F\u0438\u0441\u043E\u043A \u0438 \u0432\u0438\u0434\u0438\u043C, \u0447\u0442\u043E \u0433\u043E\u0442\u043E\u0432\u043E \u0438 \u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0447\u0430\u0441\u043E\u0432 \u043E\u0441\u0442\u0430\u043B\u043E\u0441\u044C.",
-      "\u041F\u043E\u0441\u043B\u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430 \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430\u0445 \u043F\u0435\u0440\u0435\u0441\u0442\u0430\u043B\u0438 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0444\u0438\u043B\u044C\u0442\u0440\u044B. \u0421\u043F\u0435\u0446\u0438\u0430\u043B\u0438\u0441\u0442\u044B \u043D\u0430\u0448\u043B\u0438 \u043A\u043E\u043D\u0444\u043B\u0438\u043A\u0442 \u043C\u043E\u0434\u0443\u043B\u0435\u0439 \u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u043B\u0438 \u0438\u0441\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435 \u0432\u043C\u0435\u0441\u0442\u0435 \u0441 \u043D\u0430\u043C\u0438.",
-      "\u041A\u043E\u0433\u0434\u0430 \u043C\u044B \u043F\u0435\u0440\u0435\u0435\u0437\u0436\u0430\u043B\u0438 \u043D\u0430 \u043D\u043E\u0432\u044B\u0439 \u0441\u0435\u0440\u0432\u0435\u0440, \u043A\u043E\u043C\u0430\u043D\u0434\u0430 \u0437\u0430\u0440\u0430\u043D\u0435\u0435 \u0440\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u043B\u0430 \u043A\u043E\u043F\u0438\u044E \u0441\u0430\u0439\u0442\u0430. \u041C\u044B \u0443\u0441\u043F\u0435\u043B\u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u0437\u0430\u043A\u0430\u0437\u0430 \u0438 \u043E\u043F\u043B\u0430\u0442\u0443 \u0434\u043E \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F.",
-      "\u0412 \u0440\u0435\u0434\u0430\u043A\u0446\u0438\u0438 \u0447\u0430\u0441\u0442\u043E \u043C\u0435\u043D\u044F\u044E\u0442\u0441\u044F \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u0438. \u041D\u0430\u043C \u0437\u0430\u043F\u0438\u0441\u0430\u043B\u0438 \u043A\u043E\u0440\u043E\u0442\u043A\u0443\u044E \u0438\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044E, \u043A\u0430\u043A \u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0442\u044C \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u0438.",
-      "\u0414\u043B\u044F \u043D\u043E\u0432\u043E\u0439 \u0430\u043A\u0446\u0438\u0438 \u043F\u043E\u043D\u0430\u0434\u043E\u0431\u0438\u043B\u0430\u0441\u044C \u0444\u043E\u0440\u043C\u0430 \u0441 \u0432\u044B\u0431\u043E\u0440\u043E\u043C \u043C\u0430\u0433\u0430\u0437\u0438\u043D\u0430. \u041D\u0430\u043C \u043F\u043E\u043A\u0430\u0437\u0430\u043B\u0438 \u043F\u0440\u043E\u0442\u043E\u0442\u0438\u043F, \u0430 \u043F\u043E\u0441\u043B\u0435 \u0437\u0430\u043F\u0443\u0441\u043A\u0430 \u043F\u043E\u043C\u043E\u0433\u043B\u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043E\u0442\u0447\u0451\u0442 \u043F\u043E \u0437\u0430\u044F\u0432\u043A\u0430\u043C.",
-      "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u043E\u0435 \u0441\u043F\u0430\u0441\u0438\u0431\u043E \u0437\u0430 \u043E\u0431\u044A\u044F\u0441\u043D\u0435\u043D\u0438\u0435 \u043E\u0442\u0447\u0451\u0442\u0430 \u043E \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438 \u0441\u0430\u0439\u0442\u0430. \u0422\u0435\u043F\u0435\u0440\u044C \u043C\u044B \u0437\u043D\u0430\u0435\u043C, \u043A\u0430\u043A\u0438\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u0437\u0430\u043C\u0435\u0434\u043B\u044F\u044E\u0442 \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0443 \u0441\u0442\u0440\u0430\u043D\u0438\u0446 \u0438 \u043A\u0430\u043A \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u0438\u0442\u044C \u0438\u0445 \u043A \u043F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0438."
-    ].map((text) => ["", text, "\u041F\u0440\u0438\u043C\u0435\u0440 \u043E\u0442\u0437\u044B\u0432\u0430 \u0434\u043B\u044F \u0443\u0447\u0435\u0431\u043D\u043E\u0433\u043E \u043F\u0440\u043E\u0435\u043A\u0442\u0430"])
-  ];
-  createApp({
-    data: () => ({ index: 0, start: null, reviews }),
-    computed: {
-      current() {
-        return reviews[this.index];
-      }
-    },
-    methods: {
-      shift(n) {
-        document.querySelector("#slider").style.minHeight = document.querySelector("#slider").offsetHeight + "px";
-        this.index = (this.index + n + reviews.length) % reviews.length;
+  var reviews_default = Object.freeze(function() {
+    const reviews = [
+      [
+        "logo_0.png",
+        "\u0414\u043E\u043B\u0433\u0438\u0435 \u043F\u043E\u0438\u0441\u043A\u0438 \u0435\u0434\u0438\u043D\u0441\u0442\u0432\u0435\u043D\u043D\u043E\u0433\u043E \u0438 \u043D\u0435\u043F\u043E\u0432\u0442\u043E\u0440\u0438\u043C\u043E\u0433\u043E \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u043D\u0430 \u043C\u043D\u043E\u0433\u043E\u0441\u0442\u0440\u0430\u0434\u0430\u043B\u044C\u043D\u044B\u0439 \u0441\u0430\u0439\u0442 www.cielparfum.com, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u0431\u044B\u043B \u0441\u043E\u0431\u0440\u0430\u043D \u043A\u0440\u0430\u0439\u043D\u0435 \u043D\u0435\u043A\u043E\u043C\u043F\u0435\u0442\u0435\u043D\u0442\u043D\u044B\u043C \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0438\u0441\u0442\u043E\u043C \u0438 \u0440\u0430\u0437 \u0432 \u043C\u0435\u0441\u044F\u0446 \u0441\u0442\u0430\u0431\u0438\u043B\u044C\u043D\u043E \u0433\u0440\u043E\u0437\u0438\u043B \u043F\u043E\u0433\u0438\u0431\u043D\u0443\u0442\u044C, \u043F\u0440\u0438\u0432\u0435\u043B\u0438 \u043C\u0435\u043D\u044F \u043D\u0430 \u0441\u0430\u0439\u0442 \u0438, \u0432 \u0438\u0442\u043E\u0433\u0435, \u043A \u0440\u0435\u0431\u044F\u0442\u0430\u043C \u0438\u0437 Drupal-coder. \u0418 \u0432\u043E\u0442 \u0443\u0436\u0435 \u043F\u0440\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043F\u043E\u043B\u0433\u043E\u0434\u0430 \u043A\u0430\u043A \u043D\u0435 \u043F\u0440\u043E\u0445\u043E\u0434\u0438\u0442 \u0438 \u0434\u043D\u044F, \u0447\u0442\u043E\u0431\u044B \u044F \u043D\u0435 \u043F\u043E\u0443\u0434\u0438\u0432\u043B\u044F\u043B\u0430\u0441\u044C \u0438 \u043D\u0435 \u043F\u043E\u0440\u0430\u0434\u043E\u0432\u0430\u043B\u0430\u0441\u044C \u0441\u0432\u043E\u0435\u043C\u0443 \u0432\u0435\u0437\u0435\u043D\u0438\u044E! \u041F\u043E\u0447\u0438\u043D\u0438\u043B\u0438 \u0432\u0441\u0435, \u0447\u0442\u043E \u043D\u0435 \u0440\u0430\u0431\u043E\u0442\u0430\u043B\u043E - \u043E\u0442 \u043F\u043E\u0438\u0441\u043A\u0430 \u0434\u043E \u043E\u0442\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u043C\u0435\u043D\u044E. \u041F\u0440\u043E\u0432\u0435\u043B\u0438 \u0440\u0435\u0434\u0438\u0437\u0430\u0439\u043D - \u043D\u0435 \u043E\u0442\u0445\u043E\u0434\u044F \u043E\u0442 \u0436\u0435\u043B\u0430\u0435\u043C\u043E\u0433\u043E, \u043D\u043E \u0441\u043E \u0441\u0432\u043E\u0438\u043C\u0438 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0435\u043D\u043D\u044B\u043C\u0438 \u0438 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0435\u043D\u043D\u044B\u043C\u0438 \u0434\u043E\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F\u043C\u0438. \u041E\u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0438\u043B\u0438 \u0440\u044F\u0434 \u043F\u0440\u043E\u0435\u043A\u0442\u043E\u0432 - \u043A\u043E\u043D\u043A\u0443\u0440\u0441\u044B, \u0442\u0435\u0441\u0442\u044B \u0438 \u0442\u0434. \u0410 \u0443\u0436 \u043C\u0435\u043B\u043A\u0438\u0445 \u043F\u043E\u0447\u0438\u043D\u043E\u043A \u0438 \u0434\u043E\u0440\u0430\u0431\u043E\u0442\u043E\u043A - \u043D\u0435 \u0441\u0447\u0435\u0441\u0442\u044C! \u0418 \u0433\u043B\u0430\u0432\u043D\u043E\u0435 - \u0432\u0441\u0435 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0435\u043D\u043D\u043E \u0438 \u0431\u044B\u0441\u0442\u0440\u043E (\u043D\u0435 \u0432\u0437\u0438\u0440\u0430\u044F \u043D\u0430 \u043D\u0435 \u0441\u0430\u043C\u044B\u0439 \u201C\u0431\u044B\u0441\u0442\u0440\u044B\u0439\u201D \u0442\u0430\u0440\u0438\u0444). \u0415\u0441\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u044B - \u0437\u0430\u043C\u0435\u0447\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0410\u043B\u0435\u043A\u0441\u0435\u0439 \u0432\u0441\u0435\u0433\u0434\u0430 \u043F\u043E\u0434\u0441\u043A\u0430\u0436\u0435\u0442, \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0442, \u043E\u0442\u0440\u0435\u043C\u043E\u043D\u0442\u0438\u0440\u0443\u0435\u0442 \u0438/\u0438\u043B\u0438 \u043F\u0440\u043E\u0441\u0442\u043E \u0441\u0434\u0435\u043B\u0430\u0435\u0442 \u0441 \u043D\u0443\u043B\u044F. \u0415\u0441\u0442\u044C \u0437\u0430\u0434\u0443\u043C\u043A\u0430 \u0434\u043B\u044F \u0440\u0435\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u0438 - \u0437\u0430\u043C\u0435\u0447\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0421\u0435\u0440\u0433\u0435\u0439 \u043E\u0431\u0441\u0443\u0434\u0438\u0442 \u0438 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442 \u0438\u0434\u0435\u0430\u043B\u044C\u043D\u044B\u0439 \u0432\u0430\u0440\u0438\u0430\u043D\u0442. \u0415\u0441\u0442\u044C \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0430 - \u0437\u0430\u043C\u0435\u0447\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u041D\u0430\u0434\u0435\u0436\u0434\u0430 \u0438 \u0420\u043E\u043C\u0430\u043D \u043F\u043E\u0447\u0438\u043D\u044F\u0442, \u043F\u043E\u043F\u0440\u0430\u0432\u044F\u0442, \u0441\u0434\u0435\u043B\u0430\u044E\u0442! \u0420\u0435\u0431\u044F\u0442\u0430 \u0434\u043E\u043A\u0430\u0437\u0430\u043B\u0438, \u0447\u0442\u043E \u044D\u0442\u0430 CMS - \u043C\u043E\u0449\u043D\u0430\u044F \u0438 \u0433\u0440\u0430\u043C\u043E\u0442\u043D\u0430\u044F \u0441\u0438\u0441\u0442\u0435\u043C\u0430 \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F. \u041D\u0430\u0434\u0435\u044E\u0441\u044C, \u0447\u0442\u043E \u043D\u0430\u0448\u0435 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0437\u0430\u0442\u044F\u043D\u0435\u0442\u0441\u044F \u043D\u0430\u0434\u043E\u043B\u0433\u043E! \u0421\u043F\u0430\u0441\u0438\u0431\u043E!!!",
+        "\u0421 \u0443\u0432\u0430\u0436\u0435\u043D\u0438\u0435\u043C, \u041D\u0430\u0442\u0430\u043B\u044C\u044F \u0421\u0443\u0448\u043A\u043E\u0432\u0430, \u0440\u0443\u043A\u043E\u0432\u043E\u0434\u0438\u0442\u0435\u043B\u044C \u041E\u0442\u0434\u0435\u043B\u0430 \u0432\u0435\u0431-\u043F\u0440\u043E\u0435\u043A\u0442\u043E\u0432 \u0413\u0440\u0443\u043F\u043F\u044B \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0439 \xAB\u0421\u0438 \u042D\u043B\u044C \u043F\u0430\u0440\u0444\u044E\u043C\xBB"
+      ],
+      [
+        "winamp.png",
+        "\u041A\u043E\u043C\u0430\u043D\u0434\u0430 Drupal Coder \u0432\u044B\u0437\u0432\u0430\u043B\u0430 \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u043E\u043B\u043E\u0436\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u0432\u043F\u0435\u0447\u0430\u0442\u043B\u0435\u043D\u0438\u044F!",
+        "\u041D\u0443\u0440\u0435\u0435\u0432 \u0410\u043B\u0435\u043A\u0441\u0430\u043D\u0434\u0440, \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u043F\u0440\u043E\u0435\u043A\u0442\u0430 Winamp Russian Community"
+      ],
+      ...[
+        "\u0420\u0430\u043D\u044C\u0448\u0435 \u043C\u044B \u0438\u0441\u043A\u0430\u043B\u0438 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0443 \u043F\u043E \u043A\u0430\u0436\u0434\u043E\u0439 \u0437\u0430\u0434\u0430\u0447\u0435 \u0432 \u043F\u043E\u0447\u0442\u0435. \u0422\u0435\u043F\u0435\u0440\u044C \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u043C \u043E\u0434\u0438\u043D \u0441\u043F\u0438\u0441\u043E\u043A \u0438 \u0432\u0438\u0434\u0438\u043C, \u0447\u0442\u043E \u0433\u043E\u0442\u043E\u0432\u043E \u0438 \u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0447\u0430\u0441\u043E\u0432 \u043E\u0441\u0442\u0430\u043B\u043E\u0441\u044C.",
+        "\u041F\u043E\u0441\u043B\u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430 \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430\u0445 \u043F\u0435\u0440\u0435\u0441\u0442\u0430\u043B\u0438 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0444\u0438\u043B\u044C\u0442\u0440\u044B. \u0421\u043F\u0435\u0446\u0438\u0430\u043B\u0438\u0441\u0442\u044B \u043D\u0430\u0448\u043B\u0438 \u043A\u043E\u043D\u0444\u043B\u0438\u043A\u0442 \u043C\u043E\u0434\u0443\u043B\u0435\u0439 \u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u043B\u0438 \u0438\u0441\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435 \u0432\u043C\u0435\u0441\u0442\u0435 \u0441 \u043D\u0430\u043C\u0438.",
+        "\u041A\u043E\u0433\u0434\u0430 \u043C\u044B \u043F\u0435\u0440\u0435\u0435\u0437\u0436\u0430\u043B\u0438 \u043D\u0430 \u043D\u043E\u0432\u044B\u0439 \u0441\u0435\u0440\u0432\u0435\u0440, \u043A\u043E\u043C\u0430\u043D\u0434\u0430 \u0437\u0430\u0440\u0430\u043D\u0435\u0435 \u0440\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u043B\u0430 \u043A\u043E\u043F\u0438\u044E \u0441\u0430\u0439\u0442\u0430. \u041C\u044B \u0443\u0441\u043F\u0435\u043B\u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u0437\u0430\u043A\u0430\u0437\u0430 \u0438 \u043E\u043F\u043B\u0430\u0442\u0443 \u0434\u043E \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F.",
+        "\u0412 \u0440\u0435\u0434\u0430\u043A\u0446\u0438\u0438 \u0447\u0430\u0441\u0442\u043E \u043C\u0435\u043D\u044F\u044E\u0442\u0441\u044F \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u0438. \u041D\u0430\u043C \u0437\u0430\u043F\u0438\u0441\u0430\u043B\u0438 \u043A\u043E\u0440\u043E\u0442\u043A\u0443\u044E \u0438\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044E, \u043A\u0430\u043A \u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0442\u044C \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u0438.",
+        "\u0414\u043B\u044F \u043D\u043E\u0432\u043E\u0439 \u0430\u043A\u0446\u0438\u0438 \u043F\u043E\u043D\u0430\u0434\u043E\u0431\u0438\u043B\u0430\u0441\u044C \u0444\u043E\u0440\u043C\u0430 \u0441 \u0432\u044B\u0431\u043E\u0440\u043E\u043C \u043C\u0430\u0433\u0430\u0437\u0438\u043D\u0430. \u041D\u0430\u043C \u043F\u043E\u043A\u0430\u0437\u0430\u043B\u0438 \u043F\u0440\u043E\u0442\u043E\u0442\u0438\u043F, \u0430 \u043F\u043E\u0441\u043B\u0435 \u0437\u0430\u043F\u0443\u0441\u043A\u0430 \u043F\u043E\u043C\u043E\u0433\u043B\u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043E\u0442\u0447\u0451\u0442 \u043F\u043E \u0437\u0430\u044F\u0432\u043A\u0430\u043C.",
+        "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u043E\u0435 \u0441\u043F\u0430\u0441\u0438\u0431\u043E \u0437\u0430 \u043E\u0431\u044A\u044F\u0441\u043D\u0435\u043D\u0438\u0435 \u043E\u0442\u0447\u0451\u0442\u0430 \u043E \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438 \u0441\u0430\u0439\u0442\u0430. \u0422\u0435\u043F\u0435\u0440\u044C \u043C\u044B \u0437\u043D\u0430\u0435\u043C, \u043A\u0430\u043A\u0438\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u0437\u0430\u043C\u0435\u0434\u043B\u044F\u044E\u0442 \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0443 \u0441\u0442\u0440\u0430\u043D\u0438\u0446 \u0438 \u043A\u0430\u043A \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u0438\u0442\u044C \u0438\u0445 \u043A \u043F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0438."
+      ].map((text) => ["", text, "\u041F\u0440\u0438\u043C\u0435\u0440 \u043E\u0442\u0437\u044B\u0432\u0430 \u0434\u043B\u044F \u0443\u0447\u0435\u0431\u043D\u043E\u0433\u043E \u043F\u0440\u043E\u0435\u043A\u0442\u0430"])
+    ];
+    createApp({
+      data: () => ({ index: 0, start: null, reviews }),
+      computed: {
+        current() {
+          return reviews[this.index];
+        }
       },
-      swipe(event) {
-        if (this.start === null) return;
-        const delta = this.start - event.changedTouches[0].clientX;
-        if (Math.abs(delta) > 50) this.shift(Math.sign(delta));
-        this.start = null;
-      }
-    },
-    template: `<blockquote aria-live="polite" @touchstart.passive="start=$event.touches[0].clientX" @touchend="swipe">
+      methods: {
+        shift(n) {
+          document.querySelector("#slider").style.minHeight = document.querySelector("#slider").offsetHeight + "px";
+          this.index = (this.index + n + reviews.length) % reviews.length;
+        },
+        swipe(event) {
+          if (this.start === null) {
+            return;
+          }
+          const delta = this.start - event.changedTouches[0].clientX;
+          if (Math.abs(delta) > 50) {
+            this.shift(Math.sign(delta));
+          }
+          this.start = null;
+        }
+      },
+      template: `<blockquote aria-live="polite" @touchstart.passive="start=$event.touches[0].clientX" @touchend="swipe">
  <img v-if="current[0]" :src="'img/'+current[0]" alt=""><p>{{current[1]}}</p>
  <cite>{{current[2]}} <a v-if="index===0" href="https://www.cielparfum.com/">http://www.cielparfum.com/</a></cite>
  </blockquote><div class="controls" @keydown.left.prevent="shift(-1)" @keydown.right.prevent="shift(1)">
  <button type="button" aria-label="\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0439 \u043E\u0442\u0437\u044B\u0432" @click="shift(-1)"></button>
  <div>0{{index+1}}<span> / 0{{reviews.length}}</span></div>
  <button type="button" aria-label="\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u043E\u0442\u0437\u044B\u0432" @click="shift(1)"></button></div>`
-  }).mount("#slider");
-  window.addEventListener("resize", () => {
-    document.querySelector("#slider").style.minHeight = "";
+    }).mount("#slider");
+    window.addEventListener("resize", function() {
+      document.querySelector("#slider").style.minHeight = "";
+    });
   });
 
   // src/main.js
+  menu_default();
+  reviews_default();
   var endpoint = "https://formspree.io/f/xkjrrplz";
   var key = "drupal-coder-contact";
   function empty() {
@@ -27962,13 +27989,19 @@ This will fail in production.`);
   function restore() {
     const draft = empty();
     try {
-      const saved = JSON.parse(localStorage.getItem(key));
+      const saved = JSON.parse(window.localStorage.getItem(key));
       for (const name of Object.keys(draft)) {
-        if (typeof saved?.[name] === "string") draft[name] = saved[name];
+        if (typeof saved?.[name] === "string") {
+          draft[name] = saved[name];
+        }
       }
     } catch {
     }
     return draft;
+  }
+  function showError(store2) {
+    store2.error = true;
+    store2.status = "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.";
   }
   var useContact = defineStore("contact", {
     state: () => ({
@@ -27980,15 +28013,17 @@ This will fail in production.`);
       visible: false
     }),
     actions: {
-      async send() {
-        if (this.pending) return;
+      send: async function(tariff) {
+        if (this.pending) {
+          return;
+        }
         this.pending = true;
         this.status = "";
         this.error = false;
-        const controller = new AbortController();
+        const controller = new window.AbortController();
         const timeout = setTimeout(() => controller.abort(), 2e4);
         try {
-          const response = await fetch(endpoint, {
+          const response = await window.fetch(endpoint, {
             method: "POST",
             headers: {
               Accept: "application/json",
@@ -27997,17 +28032,19 @@ This will fail in production.`);
             body: JSON.stringify({
               ...this.fields,
               consent: this.consent,
-              tariff: this.visible ? router.currentRoute.value.query.plan : ""
+              tariff
             }),
             signal: controller.signal
           });
-          if (!response.ok) throw new Error("HTTP " + response.status);
+          if (!response.ok) {
+            showError(this);
+            return;
+          }
           this.status = "\u0421\u043F\u0430\u0441\u0438\u0431\u043E! \u0417\u0430\u044F\u0432\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0430.";
           this.fields = empty();
           this.consent = false;
         } catch {
-          this.error = true;
-          this.status = "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.";
+          showError(this);
         } finally {
           clearTimeout(timeout);
           this.pending = false;
@@ -28018,6 +28055,7 @@ This will fail in production.`);
   var ContactForm = {
     setup() {
       const store2 = useContact();
+      const route = useRoute();
       function submit(event) {
         const phone = event.target.elements.phone;
         const count = phone.value.replace(/\D/g, "").length;
@@ -28027,7 +28065,7 @@ This will fail in production.`);
           phone.setCustomValidity("");
           return;
         }
-        store2.send();
+        store2.send(route.query.plan || "");
       }
       return { store: store2, submit };
     },
@@ -28060,11 +28098,13 @@ This will fail in production.`);
   app.use(router);
   var root = app.mount("#forms");
   var store = useContact();
-  store.$subscribe((mutation, state) => {
+  store.$subscribe(function() {
     try {
-      if (Object.values(state.fields).some(Boolean))
-        localStorage.setItem(key, JSON.stringify(state.fields));
-      else localStorage.removeItem(key);
+      if (Object.values(store.fields).some(Boolean)) {
+        window.localStorage.setItem(key, JSON.stringify(store.fields));
+      } else {
+        window.localStorage.removeItem(key);
+      }
     } catch {
     }
   });
@@ -28072,13 +28112,18 @@ This will fail in production.`);
   var frame;
   var progress = 0;
   function close() {
-    if (!store.visible) return;
-    if (history.state?.fromPlan) router.back();
-    else router.replace("/");
+    if (!store.visible) {
+      return;
+    }
+    if (window.history.state?.fromPlan) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
   }
   function animate(open2) {
     const panel = root.modal;
-    cancelAnimationFrame(frame);
+    window.cancelAnimationFrame(frame);
     store.visible = open2;
     if (open2 && !panel.open) {
       panel.showModal();
@@ -28086,32 +28131,39 @@ This will fail in production.`);
     }
     const from = progress;
     const box = trigger2?.getBoundingClientRect();
-    const x = box ? box.left + box.width / 2 - innerWidth / 2 : 0;
-    const y = box ? box.top + box.height / 2 - innerHeight / 2 : 30;
-    const start = performance.now();
-    const reduce2 = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const x = box ? box.left + box.width / 2 - window.innerWidth / 2 : 0;
+    const y = box ? box.top + box.height / 2 - window.innerHeight / 2 : 30;
+    const start = window.performance.now();
+    const reduce2 = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
     function tick(now2) {
       const t = reduce2 ? 1 : Math.min(1, Math.max(0, (now2 - start) / 300));
       progress = from + ((open2 ? 1 : 0) - from) * (1 - (1 - t) ** 3);
       const remaining = 1 - progress;
       panel.style.opacity = String(progress);
       panel.style.transform = "translate(" + x * remaining + "px," + y * remaining + "px) scale(" + (1 - 0.72 * remaining) + ")";
-      if (t < 1) frame = requestAnimationFrame(tick);
-      else if (!open2) {
+      if (t < 1) {
+        frame = window.requestAnimationFrame(tick);
+      } else if (!open2) {
         panel.close();
         trigger2?.focus({ preventScroll: true });
       }
     }
     tick(start);
   }
-  router.afterEach((to) => {
+  router.afterEach(function(to) {
     const open2 = to.name === "request";
-    if (open2 !== store.visible) animate(open2);
+    if (open2 !== store.visible) {
+      animate(open2);
+    }
   });
   document.querySelectorAll("[data-plan]").forEach(
-    (button) => button.addEventListener("click", () => {
+    (button) => button.addEventListener("click", function() {
       trigger2 = button;
-      if (!store.pending) store.status = "";
+      if (!store.pending) {
+        store.status = "";
+      }
       router.push({
         name: "request",
         query: { plan: button.dataset.plan },
